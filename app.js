@@ -440,7 +440,7 @@ function about() {
   <p style="margin-top:10px">Вопросы составлены по темам школьной программы РК и спецификации тестов НЦТ. Это тренировочные задания, а не утечка официального банка. Задачи по математике, физике и информатике дополнительно генерируются автоматически — их бесконечно много.</p>
   <p style="margin-top:10px">ℹ️ В пробном ЕНТ, если в банке меньше 40 вопросов по предмету, баллы пересчитываются пропорционально максимуму предмета.</p></div>
   <div class="card"><h3>🎓 Официальные ресурсы</h3><ul><li>НЦТ — testcenter.kz (спецификации, демо-версии)</li><li>Портал «Ұлттық тестілеу орталығы» — регистрация на ЕНТ</li><li>Учебники — okulyk.kz (электронные версии)</li></ul></div>
-  <div class="foot">ЕНТ <b>by Santix</b> · v1.3</div></div>`;
+  <div class="foot">ЕНТ <b>by Santix</b> · v1.4</div></div>`;
 }
 
 /* ───────────── УТИЛИТЫ UI ───────────── */
@@ -472,7 +472,11 @@ function installSheet() {
     ? `<h3>📲 Установка на iPhone</h3><p class="mut">Открой эту страницу в <b>Safari</b> и сделай 3 шага:</p><div class="steps"><div>Нажми кнопку «Поделиться» <b>⬆︎</b> внизу экрана</div><div>Выбери «На экран „Домой“» ➕</div><div>Нажми «Добавить» — иконка ЕНТ появится на главном экране</div></div><div class="btns"><button class="btn" onclick="closeSheet()">Понятно</button></div>`
     : `<h3>📲 Установка на Android</h3><p class="mut">Открой эту страницу в <b>Chrome</b>:</p><div class="steps"><div>Нажми меню <b>⋮</b> в правом верхнем углу</div><div>Выбери «Добавить на главный экран» или «Установить приложение»</div><div>Подтверди — ЕНТ появится среди приложений</div></div><div class="btns"><button class="btn" onclick="closeSheet()">Понятно</button></div>`);
 }
-if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if ("serviceWorker" in navigator) {
+  let hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } hadCtrl = true; });
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { r.update(); document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update(); }); }).catch(() => {}));
+}
 
 /* ───────────── СТАРТ ───────────── */
 history.replaceState(route, "");

@@ -1,4 +1,4 @@
-const CACHE = "entry-v4";
+const CACHE = "entry-v5";
 const CORE = ["./", "index.html", "style.css", "app.js", "data.js", "data2.js", "data3.js", "manifest.webmanifest",
   "assets/happy.jpg", "assets/sad.jpg", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
@@ -15,6 +15,6 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (new URL(r.url).origin !== location.origin) return;
-  e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); return res; })
+  e.respondWith(fetch(r, { cache: "no-cache" }).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); return res; })
     .catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match("index.html"))));
 });
