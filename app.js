@@ -161,7 +161,7 @@ window.addEventListener("popstate", e => {
 });
 function render() {
   clearInterval(timerId);
-  const r = { home, subjects, combos, quiz, result, review, stats, about }[route.name] || home;
+  const r = { home, subjects, combos, quiz, result, review, stats, about, calc }[route.name] || home;
   r(route.p);
 }
 const topBar = (title, sub, back = "history.back()") => `<div class="top"><button class="back" onclick="${back}" aria-label="Назад">←</button><h2>${title}${sub ? `<div class="sub">${sub}</div>` : ""}</h2></div>`;
@@ -192,6 +192,7 @@ function home() {
     <button class="mcard" onclick="startSession({mode:'mix',title:'Блиц-микс'})"><span class="ic">${art("mix", true)}</span><h3>Блиц-микс</h3><p>15 случайных вопросов из всех предметов</p></button>
     <button class="mcard" onclick="${mist ? "startSession({mode:'mist',title:'Работа над ошибками'})" : "toast('Ошибок пока нет — так держать! 💪')"}"><span class="ic">${art("mist", true).replace(/#7c5cff/g, "#ff5c7a").replace(/#00d4ff/g, "#ff9a5c")}</span><h3>Мои ошибки</h3><p>${mist ? mist + " вопросов на повтор" : "Пока пусто"}</p></button>
     <button class="mcard" onclick="go('stats')"><span class="ic">${art("mlit", true)}</span><h3>Статистика</h3><p>История попыток и прогресс</p></button>
+    <button class="mcard" onclick="go('calc')" style="grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px"><span class="ic" style="margin:0;padding:0">${art("law", true)}</span><span><h3>Калькулятор порогов</h3><p>Введи баллы — узнаешь, куда проходишь: 50 / 65 / 70 / 75</p></span></button>
     <button class="mcard" onclick="go('about')" style="grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px"><span class="ic" style="margin:0;padding:0">${art("rlit", true)}</span><span><h3>Что такое ЕНТ 2027</h3><p>Структура, баллы, пороги, источники</p></span></button>
   </div>
   <div class="foot">ENTRY <b>by Santix</b> · сделано с ❤️ для абитуриентов Казахстана</div>
@@ -315,6 +316,45 @@ function confirmExit() {
   <div class="btns"><button class="btn ghost" onclick="closeSheet()">Остаться</button><button class="btn" onclick="closeSheet();go('home',{},true)">Выйти в меню</button></div>`);
 }
 
+/* ───────────── ПОРОГОВЫЕ БАЛЛЫ ─────────────
+ * Источник: Типовые правила приёма МНВО РК (данные Миннауки к ЕНТ-2026, без изменений к прошлым годам).
+ */
+const THRESH = [
+  { n: "Сельское хозяйство и ветеринария", v: 50, e: "🌾", d: "в т.ч. в национальных вузах" },
+  { n: "Остальные вузы", v: 50, e: "🏫", d: "базовый порог" },
+  { n: "Национальные вузы", v: 65, e: "🏛️", d: "кроме с/х и ветеринарии" },
+  { n: "Здравоохранение (медицина)", v: 70, e: "🩺", d: "область образования" },
+  { n: "Педагогические науки", v: 75, e: "👩‍🏫", d: "область образования" },
+  { n: "Право", v: 75, e: "⚖️", d: "направление подготовки" }
+];
+const MINS = { hist: 5, mlit: 3, rlit: 3, prof: 5 };
+function threshHtml(total, parts) {
+  const low = parts.filter(p => p.pts < p.min);
+  return `<div class="card" style="text-align:left;margin-top:16px"><h3>🎯 Куда проходишь по порогу</h3>
+  ${low.length ? `<div class="verdict bad" style="margin:0 0 10px">⚠️ Не набран минимум: ${low.map(p => `${SUBJECTS[p.s] ? SUBJECTS[p.s].short : p.s} (${p.pts} из нужных ${p.min})`).join(", ")}. Без минимума по каждому предмету порог не засчитывается.</div>` : `<div class="verdict ok" style="margin:0 0 10px">✅ Минимум по всем предметам набран</div>`}
+  ${THRESH.map(t => { const ok = !low.length && total >= t.v; return `<div class="hist-item"><div class="p" style="background:${ok ? "rgba(46,229,157,.18);color:#2ee59d" : "rgba(255,92,122,.15);color:#ff5c7a"}">${t.v}</div><div class="d">${t.e} ${t.n}<small>${t.d}</small></div><div style="font-weight:800;font-size:13px;text-align:right">${ok ? "✅" : total >= t.v ? "❌ мин." : "−" + (t.v - total)}</div></div>`; }).join("")}
+  <p style="margin-top:10px;font-size:12px;color:var(--mut)">Вузы могут ставить свои, более высокие пороги по группам программ. Грант — это конкурс: проходной балл на грант обычно выше порога.</p></div>`;
+}
+
+/* ───────────── КАЛЬКУЛЯТОР ───────────── */
+function calc() {
+  const v = LS.get("calc", { hist: 0, mlit: 0, rlit: 0, p1: 0, p2: 0 });
+  const rows = [["hist", "История Казахстана", 20, "hist"], ["mlit", "Мат. грамотность", 10, "mlit"], ["rlit", "Грамотность чтения", 10, "rlit"], ["p1", "Профильный 1", 50, "math"], ["p2", "Профильный 2", 50, "phys"]];
+  $app.innerHTML = `<div class="screen">${topBar("Калькулятор порогов", "Введи свои баллы — посчитаю, куда проходишь")}
+  <div class="card">${rows.map(r => `<div class="brow" style="margin-bottom:8px">${art(r[3], true)}<div class="n"><b>${r[1]}</b><small style="color:var(--mut)">макс. ${r[2]} · мин. ${r[0][0] === "p" ? 5 : MINS[r[0]]}</small></div>
+  <input type="number" inputmode="numeric" min="0" max="${r[2]}" value="${v[r[0]] || ""}" placeholder="0" data-k="${r[0]}" data-max="${r[2]}" oninput="calcUpd(this)" style="width:72px;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:800 17px Unbounded,sans-serif;text-align:center"></div>`).join("")}
+  <div class="score140" id="ctot" style="display:block;text-align:center;margin-top:8px"></div></div><div id="cres"></div></div>`;
+  calcUpd();
+}
+function calcUpd(el) {
+  const v = LS.get("calc", {});
+  if (el) { let x = Math.max(0, Math.min(+el.dataset.max, parseInt(el.value) || 0)); if (el.value !== "" && +el.value !== x) el.value = x; v[el.dataset.k] = x; LS.set("calc", v); }
+  const parts = [["hist", "hist"], ["mlit", "mlit"], ["rlit", "rlit"], ["p1", "Профильный 1"], ["p2", "Профильный 2"]].map(([k, s]) => ({ s, pts: v[k] || 0, min: k[0] === "p" ? 5 : MINS[k] }));
+  const tot = parts.reduce((s, p) => s + p.pts, 0);
+  document.getElementById("ctot").textContent = `🎯 Итого: ${tot} из 140`;
+  document.getElementById("cres").innerHTML = threshHtml(tot, parts);
+}
+
 /* ───────────── РЕЗУЛЬТАТ ───────────── */
 function finish() {
   clearInterval(timerId);
@@ -345,15 +385,15 @@ function result() {
   const r = S.res, happy = r.pct >= 50, C = 2 * Math.PI * 64;
   const msgsH = ["Красава! Так держать, грант уже близко 🎓", "Мощно! Ты реально готов(а) 🔥", "Огонь! Ещё пару тренировок — и 140 твои 😎"];
   const msgsS = ["Не грусти, ещё не вечер — повтори ошибки 📚", "Бывает. Каждая ошибка = +1 к знаниям 💪", "Отдохни 5 минут и попробуй снова 🙂"];
-  const pass = r.score140 != null ? r.score140 >= 50 && r.parts.every(p => p.pts >= p.min) : null;
   $app.innerHTML = `<div class="screen result">
   <div style="position:relative"><div class="sticker ${happy ? "happy" : "sad"}"><img src="assets/${happy ? "happy" : "sad"}.jpg" alt="${happy ? "Весёлый стикер" : "Грустный стикер"}"></div><div class="badge-emo">${happy ? "🎉" : "🥲"}</div></div>
   <h1>${happy ? "Сдал(а)! 🥳" : "Пока не сдал(а)"}</h1>
   <p class="msg">${pick(happy ? msgsH : msgsS)}</p>
   <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/><circle id="arc" cx="75" cy="75" r="64" fill="none" stroke="${happy ? "url(#rg)" : "#ff5c7a"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#2ee59d"/><stop offset="1" stop-color="#00d4ff"/></linearGradient></defs></svg><div class="v"><div><small>результат</small>${r.pct}%</div></div></div>
   ${r.score140 != null ? `<div class="score140">🎯 ${r.score140} из 140 баллов</div>` : `<div class="score140">${r.got} из ${r.max} баллов · ${Math.floor(r.time / 60)} мин ${r.time % 60} с</div>`}
-  ${pass != null ? `<div class="verdict ${pass ? "ok" : "bad"}">${pass ? "✅ Пороговый балл пройден (≥ 50 и минимум по каждому предмету)" : "⚠️ Порог не пройден: нужно ≥ 50 баллов и минимум по каждому предмету (История — 5, Мат. и Чтение — по 3, профильные — по 5)"}</div>` : ""}
+
   <div class="breakdown">${r.parts.map(p => { const s = SUBJECTS[p.s]; return `<div class="brow">${art(p.s, true)}<div class="n"><b>${s.name}</b><div class="bar"><i style="width:${p.pct}%;background:linear-gradient(90deg,${s.color[0]},${s.color[1]})"></i></div></div><div class="pts">${p.pts}/${p.max}<small>${p.pct}%${p.min && p.pts < p.min ? " · ниже мин." : ""}</small></div></div>`; }).join("")}</div>
+  ${r.score140 != null ? threshHtml(r.score140, r.parts) : ""}
   <div class="btns"><button class="btn" onclick="go('review')">🔍 Разбор ответов</button>
   <button class="btn ghost" onclick="again()">🔁 Пройти ещё раз</button><button class="btn ghost" onclick="go('home',{},true)">🏠 В главное меню</button></div></div>`;
   requestAnimationFrame(() => setTimeout(() => { const a = document.getElementById("arc"); if (a) a.style.strokeDashoffset = C * (1 - r.pct / 100); }, 80));
@@ -391,12 +431,15 @@ function about() {
   <tr><td>История Казахстана</td><td>20</td><td>20</td></tr><tr><td>Математическая грамотность</td><td>10</td><td>10</td></tr><tr><td>Грамотность чтения</td><td>10</td><td>10</td></tr>
   <tr><td>Профильный предмет 1</td><td>40</td><td>50</td></tr><tr><td>Профильный предмет 2</td><td>40</td><td>50</td></tr><tr><th>Итого</th><th>120</th><th>140</th></tr></table>
   <p style="margin-top:10px">⏳ Продолжительность — 240 минут. В профильных предметах: 30 заданий с одним ответом (1 балл), 5 заданий на основе контекста (1 балл) и 5 заданий с несколькими верными ответами (2 балла: все верно — 2, одна ошибка — 1).</p></div>
-  <div class="card"><h3>🎯 Пороговые баллы</h3><ul><li>Минимум по предметам: История РК — 5, Мат. грамотность — 3, Грамотность чтения — 3, каждый профильный — 5.</li><li>Общий порог для участия в конкурсе на грант — от 50 баллов; для педагогических, медицинских, юридических направлений и ряда вузов он выше.</li><li>Точные значения на 2027 год ежегодно утверждает МНВО РК — сверяйся с <b>testcenter.kz</b>.</li></ul></div>
+  <div class="card"><h3>🎯 Пороговые баллы (из 140)</h3><table class="t"><tr><th>Куда поступаешь</th><th>Порог</th></tr>${THRESH.map(t => `<tr><td>${t.e} ${t.n}<br><small style="color:var(--mut)">${t.d}</small></td><td><b>${t.v}</b></td></tr>`).join("")}</table>
+  <p style="margin-top:10px"><b>Минимум по каждому предмету</b> (иначе порог не засчитывается): История Казахстана — 5, Мат. грамотность — 3, Грамотность чтения — 3, каждый профильный — 5.</p>
+  <p style="margin-top:10px;color:var(--mut);font-size:13px">Источник: Типовые правила приёма МНВО РК; значения подтверждены Миннауки к ЕНТ-2026 и не менялись по сравнению с прошлыми годами. На 2027 год изменений пока не объявлено (новый формат ЕНТ только пилотируется с 2027 г.). Вузы вправе устанавливать свои пороги выше. Перед подачей сверяй на testcenter.kz и adilet.zan.kz.</p>
+  <button class="btn" style="margin-top:12px" onclick="go('calc')">🧮 Посчитать свои баллы</button></div>
   <div class="card"><h3>📚 Откуда вопросы</h3><ul>${Object.values(SUBJECTS).map(s => `<li><b>${s.short}:</b> ${s.src}</li>`).join("")}</ul>
   <p style="margin-top:10px">Вопросы составлены по темам школьной программы РК и спецификации тестов НЦТ. Это тренировочные задания, а не утечка официального банка. Задачи по математике, физике и информатике дополнительно генерируются автоматически — их бесконечно много.</p>
   <p style="margin-top:10px">ℹ️ В пробном ЕНТ, если в банке меньше 40 вопросов по предмету, баллы пересчитываются пропорционально максимуму предмета.</p></div>
   <div class="card"><h3>🎓 Официальные ресурсы</h3><ul><li>НЦТ — testcenter.kz (спецификации, демо-версии)</li><li>Портал «Ұлттық тестілеу орталығы» — регистрация на ЕНТ</li><li>Учебники — okulyk.kz (электронные версии)</li></ul></div>
-  <div class="foot">ENTRY <b>by Santix</b> · v1.0</div></div>`;
+  <div class="foot">ENTRY <b>by Santix</b> · v1.1</div></div>`;
 }
 
 /* ───────────── УТИЛИТЫ UI ───────────── */

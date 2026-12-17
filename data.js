@@ -332,5 +332,5 @@ const SUBJECTS = {
 const COMBOS = [
   ["math", "phys"], ["math", "inf"], ["math", "geo"],
   ["bio", "chem"], ["bio", "geo"], ["chem", "phys"],
-  ["geo", "whist"], ["whist", "law"], ["eng", "whist"], ["geo", "eng"]
+  ["geo", "whist"], ["whist", "law"], ["eng", "whist"]
 ];

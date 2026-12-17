@@ -1,4 +1,4 @@
-const CACHE = "entry-v1";
+const CACHE = "entry-v2";
 const CORE = ["./", "index.html", "style.css", "app.js", "data.js", "manifest.webmanifest",
   "assets/happy.jpg", "assets/sad.jpg", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
