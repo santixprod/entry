@@ -102,7 +102,7 @@ function sub(n) { return String(n).split("").map(d => "₀₁₂₃₄₅₆₇�
 function genQ(sid) { const g = GEN[SUBJECTS[sid].gen]; return g ? pick(g)() : null; }
 
 /* ───────────── СБОРКА СЕССИИ ───────────── */
-const TEXTS = {}; Object.values(SUBJECTS).forEach(S => S.q.forEach(x => { if (x.text) TEXTS[x.t] = x.text; }));
+let TEXTS = null; const textOf = t => { if (!TEXTS) { TEXTS = {}; Object.values(SUBJECTS).forEach(S => S.q.forEach(x => { if (x.text) TEXTS[x.t] = x.text; })); } return TEXTS[t]; };
 function prep(sid, raw) {
   const idx = raw.o.map((_, i) => i), order = shuffle(idx);
   const o = order.map(i => raw.o[i]);
@@ -141,8 +141,8 @@ function startSession(opt) {
   } else if (opt.mode === "mist") {
     qs = shuffle(LS.get("mist", [])).slice(0, 30).map(m => prep(m.s, m.raw));
   } else if (opt.mode === "mix") {
-    const ids = Object.keys(SUBJECTS);
-    for (let i = 0; i < 15; i++) { const sid = pick(ids); const one = pickQuestions(sid, 3).find(x => !qs.some(y => y.q === x.q)); if (one) qs.push(one); }
+    const ids = opt.subs || Object.keys(SUBJECTS), total = opt.n || 15;
+    for (let i = 0, guard = 0; i < total && guard++ < 500; i++) { const sid = pick(ids); const g = SUBJECTS[sid].gen && Math.random() < .25 ? genQ(sid) : null; const one = g ? prep(sid, g) : pickQuestions(sid, 3).find(x => !qs.some(y => y.q === x.q)); if (one && !qs.some(y => y.q === one.q)) qs.push(one); else i--; }
   } else {
     qs = pickQuestions(opt.sid, opt.count);
   }
@@ -188,6 +188,7 @@ function home() {
   <div class="sec-title">Меню</div>
   <div class="menu">
     <button class="mcard big" onclick="go('combos')"><span class="tag">120 вопросов · 240 мин</span><h3>Пробное ЕНТ</h3><p>История РК, мат. и чтение + 2 профильных предмета. Как настоящее.</p><svg class="ic" viewBox="0 0 64 64"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><path d="M32 8l26 10-26 10L6 18z"/><path d="M16 22v12c0 5 32 5 32 0V22"/><path d="M58 18v14"/><circle cx="58" cy="35" r="2.5" fill="#fff"/><path d="M14 46h36M18 54h28" opacity=".6"/></g></svg></button>
+    <button class="mcard" onclick="startSession({mode:'mix',subs:['bio','chem'],n:30,title:'Упор: Биология + Химия'})" style="grid-column:1/-1;min-height:104px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;background:linear-gradient(120deg,rgba(86,171,47,.35),rgba(248,87,166,.3));border-color:rgba(168,224,99,.35)"><span class="ic" style="margin:0;padding:0;display:flex;gap:6px;width:auto">${art("bio", true)}${art("chem", true)}</span><span><h3>Упор: Био + Хим 🧬⚗️</h3><p>30 вопросов вперемешку: генетика, клетка, расчёты, органика</p></span></button>
     <button class="mcard" onclick="go('subjects')"><span class="ic">${art("math", true)}</span><h3>По предметам</h3><p>12 предметов, тренировка или экзамен</p></button>
     <button class="mcard" onclick="startSession({mode:'mix',title:'Блиц-микс'})"><span class="ic">${art("mix", true)}</span><h3>Блиц-микс</h3><p>15 случайных вопросов из всех предметов</p></button>
     <button class="mcard" onclick="${mist ? "startSession({mode:'mist',title:'Работа над ошибками'})" : "toast('Ошибок пока нет — так держать! 💪')"}"><span class="ic">${art("mist", true).replace(/#7c5cff/g, "#ff5c7a").replace(/#00d4ff/g, "#ff9a5c")}</span><h3>Мои ошибки</h3><p>${mist ? mist + " вопросов на повтор" : "Пока пусто"}</p></button>
@@ -215,7 +216,7 @@ function subjects() {
   function card(id) {
     const s = SUBJECTS[id];
     return `<button class="scard" style="background:linear-gradient(140deg,${s.color[0]},${s.color[1]})" onclick="subjectSheet('${id}')">
-      ${best[id] != null ? `<span class="best">🏅 ${best[id]}%</span>` : ""}${art(id)}<div><h3>${s.name}</h3><small>${s.gen ? "∞ вопросов" : s.q.length + " вопросов"}</small></div></button>`;
+      ${best[id] != null ? `<span class="best">🏅 ${best[id]}%</span>` : ""}${art(id)}<div><h3>${s.name}</h3><small>${s.q.length} вопросов${s.gen ? " + ∞ задач" : ""}</small></div></button>`;
   }
 }
 function subjectSheet(id) {
@@ -223,7 +224,7 @@ function subjectSheet(id) {
   sheet(`<h3>${s.name}</h3><p class="mut">Источник: ${s.src}</p>
   <button class="opt-row" onclick="closeSheet();startSession({mode:'practice',sid:'${id}',count:${Math.min(20, avail)},title:'${s.short} · тренировка'})"><span class="em">🚦</span><span><b>Тренировка как в ПДД</b><small>${Math.min(20, avail)} вопросов, ответ и пояснение сразу</small></span></button>
   <button class="opt-row" onclick="closeSheet();startSession({mode:'exam',sid:'${id}',count:${ex},title:'${s.short} · экзамен'})"><span class="em">⏱️</span><span><b>Экзамен на время</b><small>${ex} вопросов, ${Math.round(ex * 1.6)} мин, результат в конце</small></span></button>
-  ${s.gen ? "" : `<button class="opt-row" onclick="closeSheet();startSession({mode:'practice',sid:'${id}',count:0,title:'${s.short} · все вопросы'})"><span class="em">📚</span><span><b>Все вопросы подряд</b><small>Весь банк: ${s.q.length} вопросов</small></span></button>`}`);
+  ${`<button class="opt-row" onclick="closeSheet();startSession({mode:'practice',sid:'${id}',count:0,title:'${s.short} · все вопросы'})"><span class="em">📚</span><span><b>Все вопросы подряд</b><small>Весь банк: ${s.q.length} вопросов</small></span></button>`}`);
 }
 
 /* ───────────── КОМБИНАЦИИ ───────────── */
@@ -242,7 +243,7 @@ function quiz() {
   const answered = S.ans.filter(a => a && a.length).length;
   const checked = S.practice && S.checked[S.cur];
   const keys = "ABCDEFGH";
-  const text = q.t && TEXTS[q.t] ? `<div class="ptext"><b>📖 ${esc(q.t)}</b>${esc(TEXTS[q.t])}</div>` : "";
+  const text = q.t && textOf(q.t) ? `<div class="ptext"><b>📖 ${esc(q.t)}</b>${esc(textOf(q.t))}</div>` : "";
   const optHtml = q.o.map((o, i) => {
     const sel = (S.ans[S.cur] || []).includes(i); let cls = sel ? "sel" : "";
     if (checked) { const good = q.a.includes(i); cls = good && sel ? "ok" : sel ? "bad" : good ? "miss" : ""; }
@@ -399,7 +400,7 @@ function result() {
   requestAnimationFrame(() => setTimeout(() => { const a = document.getElementById("arc"); if (a) a.style.strokeDashoffset = C * (1 - r.pct / 100); }, 80));
   if (happy) confetti(); else vib([60, 80, 60]);
 }
-function again() { const o = { mode: S.mode, sid: S.sid, count: S.count, profiles: S.profiles, title: S.title }; startSession(o); }
+function again() { const o = { mode: S.mode, sid: S.sid, count: S.count, profiles: S.profiles, subs: S.subs, n: S.n, title: S.title }; startSession(o); }
 function review() {
   if (!S || !S.res) return go("home", {}, true);
   const keys = "ABCDEFGH";
@@ -439,7 +440,7 @@ function about() {
   <p style="margin-top:10px">Вопросы составлены по темам школьной программы РК и спецификации тестов НЦТ. Это тренировочные задания, а не утечка официального банка. Задачи по математике, физике и информатике дополнительно генерируются автоматически — их бесконечно много.</p>
   <p style="margin-top:10px">ℹ️ В пробном ЕНТ, если в банке меньше 40 вопросов по предмету, баллы пересчитываются пропорционально максимуму предмета.</p></div>
   <div class="card"><h3>🎓 Официальные ресурсы</h3><ul><li>НЦТ — testcenter.kz (спецификации, демо-версии)</li><li>Портал «Ұлттық тестілеу орталығы» — регистрация на ЕНТ</li><li>Учебники — okulyk.kz (электронные версии)</li></ul></div>
-  <div class="foot">ЕНТ <b>by Santix</b> · v1.2</div></div>`;
+  <div class="foot">ЕНТ <b>by Santix</b> · v1.3</div></div>`;
 }
 
 /* ───────────── УТИЛИТЫ UI ───────────── */

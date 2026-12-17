@@ -1,5 +1,5 @@
-const CACHE = "entry-v3";
-const CORE = ["./", "index.html", "style.css", "app.js", "data.js", "data2.js", "manifest.webmanifest",
+const CACHE = "entry-v4";
+const CORE = ["./", "index.html", "style.css", "app.js", "data.js", "data2.js", "data3.js", "manifest.webmanifest",
   "assets/happy.jpg", "assets/sad.jpg", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
