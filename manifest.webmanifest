@@ -1,6 +1,6 @@
 {
-  "name": "ENTRY by Santix — тренажёр ЕНТ 2027",
-  "short_name": "ENTRY",
+  "name": "ЕНТ by Santix — тренажёр ЕНТ 2027",
+  "short_name": "ЕНТ",
   "description": "Пробное ЕНТ, тренировки по предметам и разбор ошибок",
   "start_url": "./",
   "scope": "./",

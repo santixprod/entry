@@ -1,4 +1,4 @@
-/* ENTRY by Santix — тренажёр ЕНТ 2027 */
+/* ЕНТ by Santix — тренажёр ЕНТ 2027 */
 "use strict";
 const $app = document.getElementById("app");
 const LS = {
@@ -102,7 +102,7 @@ function sub(n) { return String(n).split("").map(d => "₀₁₂₃₄₅₆₇�
 function genQ(sid) { const g = GEN[SUBJECTS[sid].gen]; return g ? pick(g)() : null; }
 
 /* ───────────── СБОРКА СЕССИИ ───────────── */
-const TEXTS = {}; SUBJECTS.rlit.q.forEach(x => { if (x.text) TEXTS[x.t] = x.text; });
+const TEXTS = {}; Object.values(SUBJECTS).forEach(S => S.q.forEach(x => { if (x.text) TEXTS[x.t] = x.text; }));
 function prep(sid, raw) {
   const idx = raw.o.map((_, i) => i), order = shuffle(idx);
   const o = order.map(i => raw.o[i]);
@@ -121,7 +121,7 @@ function pickQuestions(sid, n) {
   const single = pool.filter(x => !x.multi), multi = pool.filter(x => x.multi);
   let list = single.concat(multi);
   if (n && list.length > n) {
-    const nm = Math.min(multi.length, Math.round(n / 8));
+    const nm = S.required && n <= S.ent.count ? 0 : Math.min(multi.length, n >= 40 ? 5 : Math.round(n / 8));
     list = single.slice(0, n - nm).concat(multi.slice(0, nm));
   }
   if (S.gen && n) { const seen = new Set(list.map(x => x.q)); let guard = 0; while (list.length < n && guard++ < 400) { const g = genQ(sid); if (g && !seen.has(g.q)) { seen.add(g.q); list.splice(Math.max(0, list.length - list.filter(x => x.multi).length), 0, g); } } }
@@ -174,7 +174,7 @@ function home() {
   const mist = LS.get("mist", []).length;
   $app.innerHTML = `<div class="screen">
   <section class="hero">
-    <div class="brand"><div><div class="logo"><span>ENTRY</span></div><div class="by">by Santix</div></div><div class="pill">ЕНТ · 2027</div></div>
+    <div class="brand"><div><div class="logo"><span>ЕНТ</span></div><div class="by">by Santix</div></div><div class="pill">2027</div></div>
     <p class="lead">Твой тренажёр к ЕНТ: пробник по 5 предметам, тренировки как в ПДД и разбор ошибок.</p>
     ${HERO_ART}
   </section>
@@ -195,7 +195,7 @@ function home() {
     <button class="mcard" onclick="go('calc')" style="grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px"><span class="ic" style="margin:0;padding:0">${art("law", true)}</span><span><h3>Калькулятор порогов</h3><p>Введи баллы — узнаешь, куда проходишь: 50 / 65 / 70 / 75</p></span></button>
     <button class="mcard" onclick="go('about')" style="grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px"><span class="ic" style="margin:0;padding:0">${art("rlit", true)}</span><span><h3>Что такое ЕНТ 2027</h3><p>Структура, баллы, пороги, источники</p></span></button>
   </div>
-  <div class="foot">ENTRY <b>by Santix</b> · сделано с ❤️ для абитуриентов Казахстана</div>
+  <div class="foot">ЕНТ <b>by Santix</b> · сделано с ❤️ для Кати</div>
   </div>`;
 }
 function resume() { S = LS.get("session", null); if (S) go("quiz"); }
@@ -439,7 +439,7 @@ function about() {
   <p style="margin-top:10px">Вопросы составлены по темам школьной программы РК и спецификации тестов НЦТ. Это тренировочные задания, а не утечка официального банка. Задачи по математике, физике и информатике дополнительно генерируются автоматически — их бесконечно много.</p>
   <p style="margin-top:10px">ℹ️ В пробном ЕНТ, если в банке меньше 40 вопросов по предмету, баллы пересчитываются пропорционально максимуму предмета.</p></div>
   <div class="card"><h3>🎓 Официальные ресурсы</h3><ul><li>НЦТ — testcenter.kz (спецификации, демо-версии)</li><li>Портал «Ұлттық тестілеу орталығы» — регистрация на ЕНТ</li><li>Учебники — okulyk.kz (электронные версии)</li></ul></div>
-  <div class="foot">ENTRY <b>by Santix</b> · v1.1</div></div>`;
+  <div class="foot">ЕНТ <b>by Santix</b> · v1.2</div></div>`;
 }
 
 /* ───────────── УТИЛИТЫ UI ───────────── */
@@ -468,8 +468,8 @@ function installSheet() {
   if (isStandalone()) return toast("Приложение уже установлено ✅");
   if (deferred) { deferred.prompt(); deferred.userChoice.then(r => { if (r.outcome === "accepted") toast("Установлено! 🎉"); deferred = null; }); return; }
   sheet(isIOS()
-    ? `<h3>📲 Установка на iPhone</h3><p class="mut">Открой эту страницу в <b>Safari</b> и сделай 3 шага:</p><div class="steps"><div>Нажми кнопку «Поделиться» <b>⬆︎</b> внизу экрана</div><div>Выбери «На экран „Домой“» ➕</div><div>Нажми «Добавить» — иконка ENTRY появится на главном экране</div></div><div class="btns"><button class="btn" onclick="closeSheet()">Понятно</button></div>`
-    : `<h3>📲 Установка на Android</h3><p class="mut">Открой эту страницу в <b>Chrome</b>:</p><div class="steps"><div>Нажми меню <b>⋮</b> в правом верхнем углу</div><div>Выбери «Добавить на главный экран» или «Установить приложение»</div><div>Подтверди — ENTRY появится среди приложений</div></div><div class="btns"><button class="btn" onclick="closeSheet()">Понятно</button></div>`);
+    ? `<h3>📲 Установка на iPhone</h3><p class="mut">Открой эту страницу в <b>Safari</b> и сделай 3 шага:</p><div class="steps"><div>Нажми кнопку «Поделиться» <b>⬆︎</b> внизу экрана</div><div>Выбери «На экран „Домой“» ➕</div><div>Нажми «Добавить» — иконка ЕНТ появится на главном экране</div></div><div class="btns"><button class="btn" onclick="closeSheet()">Понятно</button></div>`
+    : `<h3>📲 Установка на Android</h3><p class="mut">Открой эту страницу в <b>Chrome</b>:</p><div class="steps"><div>Нажми меню <b>⋮</b> в правом верхнем углу</div><div>Выбери «Добавить на главный экран» или «Установить приложение»</div><div>Подтверди — ЕНТ появится среди приложений</div></div><div class="btns"><button class="btn" onclick="closeSheet()">Понятно</button></div>`);
 }
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
