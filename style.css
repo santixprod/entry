@@ -212,3 +212,26 @@ table.t th{color:var(--mut);font-weight:700;font-size:12px}
 
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 @media(max-width:380px){.logo{font-size:25px}.qtext{font-size:16.5px}.menu{gap:10px}}
+
+/* ═══════ Новогодняя тема v2.0 ═══════ */
+:root{--acc:#ff4d6d;--acc2:#4dc3ff}
+.bg{background:radial-gradient(120% 80% at 50% 0%,#14265c 0%,#0a0f26 62%)}
+.b1{background:#2147a8}.b2{background:#0f8a5f;opacity:.4}.b3{background:#c1121f;opacity:.3}
+.hero{background:linear-gradient(165deg,#0b1d51 0%,#1d3b8b 55%,#2a6fdb 100%);box-shadow:0 30px 60px -20px rgba(33,71,168,.7);padding-top:30px}
+.garland{position:absolute;top:0;left:0;width:100%;height:26px;pointer-events:none}
+.logo{position:relative;display:inline-block}
+.logo .hat{position:absolute;width:38px;height:28px;left:-14px;top:-17px;transform:rotate(-18deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.logo span{background:linear-gradient(90deg,#fff,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+button.pill{cursor:pointer;color:#fff}
+.mcard.big{background:linear-gradient(120deg,#c1121f,#e63946 50%,#f4a261);box-shadow:0 20px 40px -18px rgba(230,57,70,.7)}
+.mcard.big::after{content:"❄";position:absolute;right:110px;top:10px;font-size:22px;opacity:.5}
+.btn{background:linear-gradient(90deg,#e63946,#ff7b54);box-shadow:0 12px 28px -12px rgba(230,57,70,.8)}
+.btn.ghost{background:var(--card)}
+.prog i{background:linear-gradient(90deg,#2fbf71,#ffd34d,#ff4d6d)}
+.opt.sel{border-color:#4dc3ff;background:rgba(77,195,255,.14)}
+.opt.sel .k{background:#4dc3ff;color:#062033}
+.combo.on{border-color:#ff4d6d;background:rgba(255,77,109,.14)}
+.sec-title::after{content:" ✦";color:#ffd34d}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:40}
+.qhead{z-index:45}
+.sheet-bg{z-index:50}

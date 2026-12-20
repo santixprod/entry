@@ -7,11 +7,11 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b0b1a",
-  "theme_color": "#0b0b1a",
+  "theme_color": "#0b1d51",
   "lang": "ru",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icons/ny-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/ny-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/ny-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

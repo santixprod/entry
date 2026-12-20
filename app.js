@@ -36,28 +36,46 @@ function art(id, bg) {
   const gid = "g" + id + Math.random().toString(36).slice(2, 6);
   return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#${gid})"/><g transform="translate(12 12) scale(.625)">${inner}</g></svg>`;
 }
-const HERO_ART = `<svg class="art" viewBox="0 0 360 150" aria-hidden="true">
+const HERO_ART = `<svg class="art" viewBox="0 0 360 160" aria-hidden="true">
 <defs>
- <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe46b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
- <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b8ff"/><stop offset="1" stop-color="#6a4be0" stop-opacity=".2"/></linearGradient>
- <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7de2ff"/><stop offset="1" stop-color="#2a7fe0" stop-opacity=".1"/></linearGradient>
- <style>.fl{animation:fl 5s ease-in-out infinite}.fl2{animation:fl 6s -2s ease-in-out infinite}.fl3{animation:fl 7s -4s ease-in-out infinite}.cap{animation:cap 4s ease-in-out infinite;transform-origin:250px 50px}
- @keyframes fl{50%{transform:translateY(-7px)}}@keyframes cap{50%{transform:translateY(-6px) rotate(-4deg)}}.sr{animation:sr 30s linear infinite;transform-origin:110px 92px}@keyframes sr{to{transform:rotate(360deg)}}</style>
+ <radialGradient id="moon" cx=".4" cy=".4"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffe08a"/></radialGradient>
+ <linearGradient id="snow1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3ff"/></linearGradient>
+ <linearGradient id="snow2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f2ff"/><stop offset="1" stop-color="#a9c8f5"/></linearGradient>
+ <linearGradient id="tree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fbf71"/><stop offset="1" stop-color="#11734a"/></linearGradient>
+ <style>.tw{animation:tw 2.4s ease-in-out infinite}.tw2{animation:tw 3.1s -1s ease-in-out infinite}.tw3{animation:tw 2s -.6s ease-in-out infinite}
+ @keyframes tw{50%{opacity:.25}}.bl{animation:bl 1.6s steps(2) infinite}.bl2{animation:bl 1.6s -.8s steps(2) infinite}@keyframes bl{50%{opacity:.35}}
+ .star{animation:st 3s ease-in-out infinite;transform-origin:282px 14px}@keyframes st{50%{transform:scale(1.18) rotate(10deg)}}
+ .fl{animation:fl 5s ease-in-out infinite}.fl2{animation:fl 6s -2s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}</style>
 </defs>
-<g class="sr" opacity=".35">${Array.from({ length: 16 }, (_, i) => `<path d="M110 92 L${110 + 70 * Math.cos(i * Math.PI / 8)} ${92 + 70 * Math.sin(i * Math.PI / 8)}" stroke="#ffe9a0" stroke-width="2"/>`).join("")}</g>
-<circle cx="110" cy="92" r="30" fill="url(#sun)"/>
-<path d="M0 150 L0 105 L50 70 L85 95 L140 50 L190 92 L230 66 L290 104 L330 80 L360 96 L360 150Z" fill="url(#m1)"/>
-<path d="M0 150 L0 122 L60 100 L120 120 L180 95 L250 118 L310 100 L360 114 L360 150Z" fill="url(#m2)" opacity=".9"/>
-<path d="M140 50 l-9 12 9-3 7 5z" fill="#fff" opacity=".85"/>
-<g class="cap"><path d="M250 30 l40 16-40 16-40-16z" fill="#1a103d"/><path d="M226 52v14c0 6 48 6 48 0V52l-24 10z" fill="#251660"/><path d="M290 46v20" stroke="#ffd34d" stroke-width="3"/><circle cx="290" cy="68" r="4" fill="#ffd34d"/></g>
+<g fill="#fff"><circle class="tw" cx="30" cy="20" r="1.6"/><circle class="tw2" cx="80" cy="12" r="1.2"/><circle class="tw3" cx="150" cy="26" r="1.4"/><circle class="tw" cx="200" cy="10" r="1.1"/><circle class="tw2" cx="330" cy="30" r="1.5"/><circle class="tw3" cx="120" cy="50" r="1"/><circle class="tw" cx="240" cy="44" r="1.2"/></g>
+<circle cx="62" cy="52" r="20" fill="url(#moon)"/><circle cx="70" cy="47" r="17" fill="#2147a8" opacity=".55"/>
+<path d="M0 160 L0 112 C60 92 110 98 170 112 C230 126 290 100 360 108 L360 160Z" fill="url(#snow2)"/>
+<path d="M0 160 L0 134 C70 118 140 128 200 138 C260 148 310 126 360 132 L360 160Z" fill="url(#snow1)"/>
+<g transform="translate(282 18)">
+ <rect x="-6" y="112" width="12" height="14" rx="2" fill="#7a4a2a"/>
+ <path d="M0 0 L-26 40 H-12 L-38 76 H-20 L-48 116 H48 L20 76 H38 L12 40 H26 Z" fill="url(#tree)"/>
+ <path d="M-22 46 Q0 58 22 44 M-32 84 Q0 98 32 82" stroke="#ffd34d" stroke-width="2" fill="none" opacity=".9"/>
+ <circle class="bl" cx="-8" cy="30" r="3.4" fill="#ff4d6d"/><circle class="bl2" cx="10" cy="56" r="3.4" fill="#4dc3ff"/><circle class="bl" cx="-18" cy="66" r="3.4" fill="#ffd34d"/>
+ <circle class="bl2" cx="22" cy="96" r="3.6" fill="#ff4d6d"/><circle class="bl" cx="-26" cy="102" r="3.6" fill="#b388ff"/><circle class="bl2" cx="4" cy="104" r="3.6" fill="#ffd34d"/>
+ <circle class="bl" cx="-2" cy="82" r="3.2" fill="#4dc3ff"/>
+</g>
+<path class="star" d="M282 4 l3.5 7 7.7 1.1-5.6 5.4 1.3 7.7-6.9-3.6-6.9 3.6 1.3-7.7-5.6-5.4 7.7-1.1z" fill="#ffd34d"/>
+<g transform="translate(206 120)"><rect width="26" height="22" rx="3" fill="#ff4d6d"/><rect x="11" width="4" height="22" fill="#ffd34d"/><path d="M13 0 C6 -10 -2 -2 13 0 C28 -2 20 -10 13 0" stroke="#ffd34d" stroke-width="2.4" fill="none"/></g>
+<g transform="translate(236 128)"><rect width="20" height="16" rx="3" fill="#4dc3ff"/><rect x="8" width="4" height="16" fill="#fff"/></g>
+<g transform="translate(120 104)"><circle cx="0" cy="26" r="14" fill="#fff"/><circle cx="0" cy="6" r="10" fill="#fff"/><circle cx="-3" cy="4" r="1.3" fill="#1b2a4a"/><circle cx="3" cy="4" r="1.3" fill="#1b2a4a"/><path d="M0 7 l8 2-8 1z" fill="#ff8a3d"/><path d="M-10 -2 h20 v-4 h-20z M-6 -6 h12 v-10 h-12z" fill="#1b2a4a"/><path d="M-9 12 h18" stroke="#ff4d6d" stroke-width="3"/></g>
 <g font-family="Unbounded,sans-serif" font-weight="800" fill="#fff">
- <text class="fl" x="20" y="40" font-size="18" opacity=".8">∑</text>
- <text class="fl2" x="190" y="30" font-size="14" opacity=".7">E=mc²</text>
- <text class="fl3" x="318" y="40" font-size="16" opacity=".75">π</text>
- <text class="fl2" x="40" y="70" font-size="11" opacity=".6">H₂O</text>
- <text class="fl" x="300" y="76" font-size="12" opacity=".6">1465</text>
+ <text class="fl" x="160" y="40" font-size="13" opacity=".75">H₂O</text>
+ <text class="fl2" x="198" y="78" font-size="12" opacity=".7">ДНК</text>
+ <text class="fl" x="16" y="96" font-size="14" opacity=".6">2027</text>
 </g>
 </svg>`;
+const GARLAND = `<svg class="garland" viewBox="0 0 360 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q45 22 90 6 Q135 22 180 6 Q225 22 270 6 Q315 22 360 4" stroke="#0e1a3a" stroke-width="2" fill="none" opacity=".6"/>${[["#ff4d6d", 12, 9], ["#ffd34d", 36, 15], ["#4dc3ff", 62, 15], ["#2fbf71", 102, 9], ["#ff4d6d", 126, 15], ["#b388ff", 152, 15], ["#ffd34d", 192, 9], ["#4dc3ff", 216, 15], ["#ff4d6d", 242, 15], ["#2fbf71", 282, 9], ["#ffd34d", 306, 15], ["#b388ff", 332, 15]].map((l, i) => `<ellipse class="${i % 2 ? "bl" : "bl2"}" cx="${l[1]}" cy="${l[2] + 4}" rx="4" ry="5.5" fill="${l[0]}"/>`).join("")}</svg>`;
+const HAT = `<svg class="hat" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 34 C10 14 26 2 44 6 C52 8 56 16 54 24 L46 20 C44 26 38 32 30 34 Z" fill="#e63946"/><rect x="2" y="30" width="40" height="11" rx="5.5" fill="#fff"/><circle cx="53" cy="26" r="6" fill="#fff"/></svg>`;
+function nyPill() {
+  const now = new Date(), ny = new Date(2027, 0, 1);
+  if (now < ny) { const d = Math.ceil((ny - now) / 864e5); return `🎄 до 2027: ${d} ${d % 10 === 1 && d % 100 !== 11 ? "день" : [2, 3, 4].includes(d % 10) && ![12, 13, 14].includes(d % 100) ? "дня" : "дней"}`; }
+  return now.getMonth() === 0 ? "🎉 С Новым 2027!" : "ЕНТ 2027";
+}
 
 /* ───────────── ГЕНЕРАТОРЫ ЗАДАЧ ───────────── */
 function mk(q, ans, dist, e, unit = "") {
@@ -99,7 +117,23 @@ const GEN = {
   ]
 };
 function sub(n) { return String(n).split("").map(d => "₀₁₂₃₄₅₆₇₈₉"[d]).join(""); }
-function genQ(sid) { const g = GEN[SUBJECTS[sid].gen]; return g ? pick(g)() : null; }
+/* Анти-повтор: считаем, сколько раз вопрос уже попадался, и в первую очередь даём новые */
+let SEEN = null, RGEN = null;
+const seenMap = () => SEEN || (SEEN = LS.get("seen", {}));
+const recentGen = () => RGEN || (RGEN = new Set(LS.get("rgen", [])));
+const seenN = (sid, q) => seenMap()[sid + "|" + q.q] || 0;
+function markSeen(qs) {
+  const m = seenMap(), rg = recentGen();
+  qs.forEach(q => { if (q.gen) rg.add(q.q); else { const k = q.s + "|" + q.q; m[k] = (m[k] || 0) + 1; } });
+  LS.set("seen", m); LS.set("rgen", [...rg].slice(-600)); RGEN = new Set([...rg].slice(-600));
+}
+const unseenCount = sid => SUBJECTS[sid].q.filter(q => !seenN(sid, q)).length;
+function genQ(sid, avoid) {
+  const g = GEN[SUBJECTS[sid].gen]; if (!g) return null;
+  const rg = recentGen(); let q = null;
+  for (let i = 0; i < 25; i++) { q = pick(g)(); if (!rg.has(q.q) && !(avoid && avoid.has(q.q))) return q; }
+  return q;
+}
 
 /* ───────────── СБОРКА СЕССИИ ───────────── */
 let TEXTS = null; const textOf = t => { if (!TEXTS) { TEXTS = {}; Object.values(SUBJECTS).forEach(S => S.q.forEach(x => { if (x.text) TEXTS[x.t] = x.text; })); } return TEXTS[t]; };
@@ -114,17 +148,19 @@ function pickQuestions(sid, n) {
   const S = SUBJECTS[sid];
   if (sid === "rlit") {
     const groups = {}; S.q.forEach(x => (groups[x.t] = groups[x.t] || []).push(x));
-    if (!n) n = Infinity; let out = []; for (const g of shuffle(Object.values(groups))) { if (out.length >= n) break; out = out.concat(g); }
+    const gs = shuffle(Object.values(groups)).sort((x, y) => x.reduce((s, q) => s + seenN(sid, q), 0) / x.length - y.reduce((s, q) => s + seenN(sid, q), 0) / y.length);
+    if (!n) n = Infinity; let out = []; for (const g of gs) { if (out.length >= n) break; out = out.concat(g); }
     return out.slice(0, n).map(x => prep(sid, x));
   }
-  let pool = shuffle(S.q);
+  let pool = n ? shuffle(S.q).sort((x, y) => seenN(sid, x) - seenN(sid, y)) : shuffle(S.q);
   const single = pool.filter(x => !x.multi), multi = pool.filter(x => x.multi);
   let list = single.concat(multi);
   if (n && list.length > n) {
     const nm = S.required && n <= S.ent.count ? 0 : Math.min(multi.length, n >= 40 ? 5 : Math.round(n / 8));
     list = single.slice(0, n - nm).concat(multi.slice(0, nm));
   }
-  if (S.gen && n) { const seen = new Set(list.map(x => x.q)); let guard = 0; while (list.length < n && guard++ < 400) { const g = genQ(sid); if (g && !seen.has(g.q)) { seen.add(g.q); list.splice(Math.max(0, list.length - list.filter(x => x.multi).length), 0, g); } } }
+  if (S.gen && S.required && n && n < 1000) list = list.slice(0, n - Math.round(n * .4));
+  if (S.gen && n) { const seen = new Set(list.map(x => x.q)); let guard = 0; while (list.length < n && guard++ < 400) { const g = genQ(sid, seen); if (g && !seen.has(g.q)) { seen.add(g.q); list.splice(Math.max(0, list.length - list.filter(x => x.multi).length), 0, g); } } }
   return list.map(x => prep(sid, x));
 }
 function maxFor(sid) { const S = SUBJECTS[sid]; return S.ent ? S.ent.count : 40; }
@@ -147,6 +183,7 @@ function startSession(opt) {
     qs = pickQuestions(opt.sid, opt.count);
   }
   const limit = opt.mode === "full" ? 240 * 60 : opt.mode === "exam" ? Math.round(qs.length * 1.6) * 60 : 0;
+  markSeen(qs);
   S = { ...opt, qs, sections, ans: qs.map(() => null), checked: qs.map(() => false), cur: 0, start: Date.now(), limit, practice: ["practice", "mist", "mix"].includes(opt.mode) };
   save(); go("quiz", {}, true);
 }
@@ -174,7 +211,7 @@ function home() {
   const mist = LS.get("mist", []).length;
   $app.innerHTML = `<div class="screen">
   <section class="hero">
-    <div class="brand"><div><div class="logo"><span>ЕНТ</span></div><div class="by">by Santix</div></div><div class="pill">2027</div></div>
+    ${GARLAND}<div class="brand"><div><div class="logo">${HAT}<span>ЕНТ</span></div><div class="by">by Santix</div></div><div style="display:flex;gap:8px;align-items:center"><button class="pill" onclick="toggleSnow()" aria-label="Снег">${snowOn() ? "❄️" : "☁️"}</button><div class="pill">${nyPill()}</div></div></div>
     <p class="lead">Твой тренажёр к ЕНТ: пробник по 5 предметам, тренировки как в ПДД и разбор ошибок.</p>
     ${HERO_ART}
   </section>
@@ -216,7 +253,7 @@ function subjects() {
   function card(id) {
     const s = SUBJECTS[id];
     return `<button class="scard" style="background:linear-gradient(140deg,${s.color[0]},${s.color[1]})" onclick="subjectSheet('${id}')">
-      ${best[id] != null ? `<span class="best">🏅 ${best[id]}%</span>` : ""}${art(id)}<div><h3>${s.name}</h3><small>${s.q.length} вопросов${s.gen ? " + ∞ задач" : ""}</small></div></button>`;
+      ${best[id] != null ? `<span class="best">🏅 ${best[id]}%</span>` : ""}${art(id)}<div><h3>${s.name}</h3><small>${s.q.length} вопросов${s.gen ? " + ∞ задач" : ""}<br>✨ новых: ${unseenCount(id)}</small></div></button>`;
   }
 }
 function subjectSheet(id) {
@@ -422,7 +459,7 @@ function stats() {
   ${hist.length ? `<button class="btn ghost" onclick="resetAll()">🗑 Сбросить статистику</button>` : ""}</div>`;
 }
 function resetAll() {
-  sheet(`<h3>Сбросить всё?</h3><p class="mut">Удалятся история, рекорды и банк ошибок на этом устройстве.</p><div class="btns"><button class="btn" style="background:#ff5c7a" onclick="['hist','best','mist','days','session'].forEach(k=>localStorage.removeItem('entry_'+k));closeSheet();stats();toast('Готово, всё с чистого листа ✨')">Сбросить</button><button class="btn ghost" onclick="closeSheet()">Отмена</button></div>`);
+  sheet(`<h3>Сбросить всё?</h3><p class="mut">Удалятся история, рекорды и банк ошибок на этом устройстве.</p><div class="btns"><button class="btn" style="background:#ff5c7a" onclick="['hist','best','mist','days','session','seen','rgen'].forEach(k=>localStorage.removeItem('entry_'+k));closeSheet();stats();toast('Готово, всё с чистого листа ✨')">Сбросить</button><button class="btn ghost" onclick="closeSheet()">Отмена</button></div>`);
 }
 
 /* ───────────── О ЕНТ ───────────── */
@@ -440,7 +477,7 @@ function about() {
   <p style="margin-top:10px">Вопросы составлены по темам школьной программы РК и спецификации тестов НЦТ. Это тренировочные задания, а не утечка официального банка. Задачи по математике, физике и информатике дополнительно генерируются автоматически — их бесконечно много.</p>
   <p style="margin-top:10px">ℹ️ В пробном ЕНТ, если в банке меньше 40 вопросов по предмету, баллы пересчитываются пропорционально максимуму предмета.</p></div>
   <div class="card"><h3>🎓 Официальные ресурсы</h3><ul><li>НЦТ — testcenter.kz (спецификации, демо-версии)</li><li>Портал «Ұлттық тестілеу орталығы» — регистрация на ЕНТ</li><li>Учебники — okulyk.kz (электронные версии)</li></ul></div>
-  <div class="foot">ЕНТ <b>by Santix</b> · v1.4</div></div>`;
+  <div class="foot">ЕНТ <b>by Santix</b> · v2.0 🎄 новогодняя</div></div>`;
 }
 
 /* ───────────── УТИЛИТЫ UI ───────────── */
@@ -478,7 +515,22 @@ if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { r.update(); document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update(); }); }).catch(() => {}));
 }
 
+/* ───────────── СНЕГ ───────────── */
+const snowOn = () => LS.get("snow", true);
+let snowRaf = null;
+function startSnow() {
+  let c = document.getElementById("snow"); if (!snowOn() || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (c) c.remove(); cancelAnimationFrame(snowRaf); return; }
+  if (c) return; c = document.createElement("canvas"); c.id = "snow"; document.body.appendChild(c);
+  const x = c.getContext("2d"); let W, H; const dpr = Math.min(devicePixelRatio || 1, 2);
+  const size = () => { W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px"; };
+  size(); addEventListener("resize", size);
+  const F = Array.from({ length: Math.min(90, Math.round(innerWidth / 6)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: (Math.random() * 2.2 + .8) * dpr, s: (Math.random() * .6 + .3) * dpr, w: Math.random() * 6.28 }));
+  (function f() { x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.85)"; for (const p of F) { p.y += p.s; p.w += .01; p.x += Math.sin(p.w) * .4 * dpr; if (p.y > H) { p.y = -5; p.x = Math.random() * W; } x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); } snowRaf = requestAnimationFrame(f); })();
+}
+function toggleSnow() { LS.set("snow", !snowOn()); const c = document.getElementById("snow"); if (c) c.remove(); cancelAnimationFrame(snowRaf); startSnow(); if (route.name === "home") home(); toast(snowOn() ? "❄️ Снег включён" : "Снег выключен"); }
+
 /* ───────────── СТАРТ ───────────── */
+startSnow();
 history.replaceState(route, "");
 render();
 if (/[?&]install/.test(location.search)) setTimeout(installSheet, 600);

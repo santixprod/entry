@@ -1,6 +1,6 @@
-const CACHE = "entry-v5";
-const CORE = ["./", "index.html", "style.css", "app.js", "data.js", "data2.js", "data3.js", "manifest.webmanifest",
-  "assets/happy.jpg", "assets/sad.jpg", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "entry-v6";
+const CORE = ["./", "index.html", "style.css", "app.js", "data.js", "data2.js", "data3.js", "data4.js", "data5.js", "manifest.webmanifest",
+  "assets/happy.jpg", "assets/sad.jpg", "icons/ny-192.png", "icons/ny-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))));
