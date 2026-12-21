@@ -213,25 +213,102 @@ table.t th{color:var(--mut);font-weight:700;font-size:12px}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 @media(max-width:380px){.logo{font-size:25px}.qtext{font-size:16.5px}.menu{gap:10px}}
 
-/* ═══════ Новогодняя тема v2.0 ═══════ */
-:root{--acc:#ff4d6d;--acc2:#4dc3ff}
-.bg{background:radial-gradient(120% 80% at 50% 0%,#14265c 0%,#0a0f26 62%)}
-.b1{background:#2147a8}.b2{background:#0f8a5f;opacity:.4}.b3{background:#c1121f;opacity:.3}
-.hero{background:linear-gradient(165deg,#0b1d51 0%,#1d3b8b 55%,#2a6fdb 100%);box-shadow:0 30px 60px -20px rgba(33,71,168,.7);padding-top:30px}
-.garland{position:absolute;top:0;left:0;width:100%;height:26px;pointer-events:none}
-.logo{position:relative;display:inline-block}
-.logo .hat{position:absolute;width:38px;height:28px;left:-14px;top:-17px;transform:rotate(-18deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
-.logo span{background:linear-gradient(90deg,#fff,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ═══════ Новогодняя тема (body.ny) ═══════ */
+body.ny{--acc:#ff4d6d;--acc2:#4dc3ff}
+body.ny .bg{background:radial-gradient(120% 80% at 50% 0%,#14265c 0%,#0a0f26 62%)}
+body.ny .b1{background:#2147a8}body.ny .b2{background:#0f8a5f;opacity:.4}body.ny .b3{background:#c1121f;opacity:.3}
+body.ny .hero{background:linear-gradient(165deg,#0b1d51 0%,#1d3b8b 55%,#2a6fdb 100%);box-shadow:0 30px 60px -20px rgba(33,71,168,.7);padding-top:30px}
+body.ny .garland{position:absolute;top:0;left:0;width:100%;height:26px;pointer-events:none}
+body.ny .logo{position:relative;display:inline-block}
+body.ny .logo .hat{position:absolute;width:38px;height:28px;left:-14px;top:-17px;transform:rotate(-18deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+body.ny .logo span{background:linear-gradient(90deg,#fff,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent}
 button.pill{cursor:pointer;color:#fff}
-.mcard.big{background:linear-gradient(120deg,#c1121f,#e63946 50%,#f4a261);box-shadow:0 20px 40px -18px rgba(230,57,70,.7)}
-.mcard.big::after{content:"❄";position:absolute;right:110px;top:10px;font-size:22px;opacity:.5}
-.btn{background:linear-gradient(90deg,#e63946,#ff7b54);box-shadow:0 12px 28px -12px rgba(230,57,70,.8)}
-.btn.ghost{background:var(--card)}
-.prog i{background:linear-gradient(90deg,#2fbf71,#ffd34d,#ff4d6d)}
-.opt.sel{border-color:#4dc3ff;background:rgba(77,195,255,.14)}
-.opt.sel .k{background:#4dc3ff;color:#062033}
-.combo.on{border-color:#ff4d6d;background:rgba(255,77,109,.14)}
-.sec-title::after{content:" ✦";color:#ffd34d}
+body.ny .mcard.big{background:linear-gradient(120deg,#c1121f,#e63946 50%,#f4a261);box-shadow:0 20px 40px -18px rgba(230,57,70,.7)}
+body.ny .mcard.big::after{content:"❄";position:absolute;right:110px;top:10px;font-size:22px;opacity:.5}
+body.ny .btn{background:linear-gradient(90deg,#e63946,#ff7b54);box-shadow:0 12px 28px -12px rgba(230,57,70,.8)}
+body.ny .btn.ghost{background:var(--card)}
+body.ny .prog i{background:linear-gradient(90deg,#2fbf71,#ffd34d,#ff4d6d)}
+body.ny .opt.sel{border-color:#4dc3ff;background:rgba(77,195,255,.14)}
+body.ny .opt.sel .k{background:#4dc3ff;color:#062033}
+body.ny .combo.on{border-color:#ff4d6d;background:rgba(255,77,109,.14)}
+body.ny .sec-title::after{content:" ✦";color:#ffd34d}
 canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:40}
 .qhead{z-index:45}
 .sheet-bg{z-index:50}
+
+/* ═══════ v3.0: новые элементы ═══════ */
+.mcard.wide{grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+.mcard.wide .ic{margin:0;padding:0;width:auto}
+.mcard.daily{grid-column:1/-1;min-height:92px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;background:linear-gradient(120deg,rgba(255,211,77,.28),rgba(255,122,84,.22));border-color:rgba(255,211,77,.45)}
+.mcard.daily.done{background:linear-gradient(120deg,rgba(46,229,157,.22),rgba(0,212,255,.16));border-color:rgba(46,229,157,.4)}
+.mcard.daily .dic{font-size:34px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.12);flex:none}
+.mcard.daily>span:nth-child(2){flex:1}
+.mcard.daily .dst{text-align:center;flex:none}
+.mcard.daily .dst b{display:block;font-family:Unbounded;font-size:22px}
+.mcard.daily .dst small{font-size:11px;color:var(--mut)}
+.install.nudge{background:linear-gradient(90deg,rgba(255,92,122,.2),rgba(255,200,61,.18));border-color:rgba(255,92,122,.45)}
+.tlist{padding:6px 14px}
+.trow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border:0}
+.trow .tn{flex:1;min-width:0}
+.trow .tn b{display:block;font-size:14px;line-height:1.3}
+.trow .tn small{color:var(--mut);font-size:12px}
+.trow .bar{height:5px;border-radius:9px;background:rgba(127,127,127,.18);margin-top:6px;overflow:hidden}
+.trow .bar i{display:block;height:100%;border-radius:9px}
+.trow .tb{display:flex;gap:6px;align-items:center;flex:none}
+.trow .pp{font-family:Unbounded;font-weight:800;font-size:13px;margin-right:4px}
+.chip{width:40px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:17px;display:grid;place-items:center}
+.chip.go{background:var(--acc);border-color:transparent;color:#fff}
+.cheat{position:relative}
+.cheat>svg{width:44px;height:44px;border-radius:12px;float:right;margin:0 0 6px 10px}
+.cheat ul{padding-left:18px;gap:10px}
+.cheat li{font-size:14.5px;line-height:1.5}
+.mut{color:var(--mut)}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ach{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ach b{font-size:14px;line-height:1.2}
+.ach small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.ach small.dt{color:var(--ok);font-weight:700}
+.ach.off{opacity:.55}
+svg.medal{width:86px;height:94px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+svg.medal.locked{filter:grayscale(1)}
+.ach-pop{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;text-align:center;margin-bottom:6px}
+.ach-pop svg.medal{width:130px;height:142px;animation:pop .7s cubic-bezier(.2,1.6,.4,1),wiggle 2.4s 1s ease-in-out infinite}
+.ach-pop h3{margin-top:4px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{padding:12px 6px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:13.5px}
+.seg button.on{border-color:var(--acc);background:rgba(124,92,255,.18)}
+.sel{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:700 16px Manrope,sans-serif}
+.sel option{color:#111}
+
+/* ═══════ Светлая тема ═══════ */
+body.light{--bg:#f4f5fb;--bg2:#ffffff;--card:#ffffff;--card2:#eef0fa;--line:rgba(20,20,60,.1);--txt:#17172f;--mut:#66688a;--acc:#6a4cff;--acc2:#0aa5d8}
+body.light .bg{background:radial-gradient(120% 80% at 50% 0%,#e6e3ff 0%,#f4f5fb 60%)}
+body.light .blob{opacity:.25}
+body.light .grain{display:none}
+body.light .card p,body.light .card li{color:#34365a}
+body.light .foot b{color:var(--txt)}
+body.light .qhead{background:rgba(244,245,251,.85)}
+body.light .ptext{background:#f0f1fb;color:#2c2e4f}
+body.light .ptext b{color:#17172f}
+body.light .tab.on{background:#17172f;color:#fff}
+body.light .dots-nav button.cur{outline-color:#17172f}
+body.light .opt{background:#fff}
+body.light .opt .k{background:#eef0fa}
+body.light .opt.sel .k,body.light .opt.bad .k{color:#fff}
+body.light .mcard,body.light .stat,body.light .card,body.light .qcard,body.light .brow,body.light .opt-row,body.light .combo,body.light .ach{box-shadow:0 6px 18px -10px rgba(40,40,100,.25)}
+body.light .mcard.big h3,body.light .mcard.big p,body.light .mcard.big .tag{color:#fff}
+body.light .brow .bar{background:rgba(20,20,60,.08)}
+body.light .sheet-bg{background:rgba(30,30,60,.35)}
+body.light .toast{background:#17172f;color:#fff}
+body.light .sticker{border-color:#fff}
+body.light .ring svg circle:first-child{stroke:rgba(20,20,60,.08)}
+body.light .chip.go{color:#fff}
+body.light input[type=number]{color:var(--txt)!important;background:#fff!important}
+body.light .btn{color:#fff}
+body.light .btn.ghost{color:var(--txt)}
+body.light .opt.sel .k{background:var(--acc)}
+body.light .opt.ok .k{background:var(--ok);color:#06281b}
+body.light .opt.bad .k{background:var(--bad)}
+body.light .hero{color:#fff}
+.ach-pop>div{flex:1 1 130px;max-width:220px}

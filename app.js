@@ -69,6 +69,28 @@ const HERO_ART = `<svg class="art" viewBox="0 0 360 160" aria-hidden="true">
  <text class="fl" x="16" y="96" font-size="14" opacity=".6">2027</text>
 </g>
 </svg>`;
+const HERO_CLASSIC = `<svg class="art" viewBox="0 0 360 150" aria-hidden="true">
+<defs>
+ <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe46b"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+ <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b8ff"/><stop offset="1" stop-color="#6a4be0" stop-opacity=".2"/></linearGradient>
+ <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7de2ff"/><stop offset="1" stop-color="#2a7fe0" stop-opacity=".1"/></linearGradient>
+ <style>.fl{animation:fl 5s ease-in-out infinite}.fl2{animation:fl 6s -2s ease-in-out infinite}.fl3{animation:fl 7s -4s ease-in-out infinite}.cap{animation:cap 4s ease-in-out infinite;transform-origin:250px 50px}
+ @keyframes fl{50%{transform:translateY(-7px)}}@keyframes cap{50%{transform:translateY(-6px) rotate(-4deg)}}.sr{animation:sr 30s linear infinite;transform-origin:110px 92px}@keyframes sr{to{transform:rotate(360deg)}}</style>
+</defs>
+<g class="sr" opacity=".35">${Array.from({ length: 16 }, (_, i) => `<path d="M110 92 L${110 + 70 * Math.cos(i * Math.PI / 8)} ${92 + 70 * Math.sin(i * Math.PI / 8)}" stroke="#ffe9a0" stroke-width="2"/>`).join("")}</g>
+<circle cx="110" cy="92" r="30" fill="url(#sun)"/>
+<path d="M0 150 L0 105 L50 70 L85 95 L140 50 L190 92 L230 66 L290 104 L330 80 L360 96 L360 150Z" fill="url(#m1)"/>
+<path d="M0 150 L0 122 L60 100 L120 120 L180 95 L250 118 L310 100 L360 114 L360 150Z" fill="url(#m2)" opacity=".9"/>
+<path d="M140 50 l-9 12 9-3 7 5z" fill="#fff" opacity=".85"/>
+<g class="cap"><path d="M250 30 l40 16-40 16-40-16z" fill="#1a103d"/><path d="M226 52v14c0 6 48 6 48 0V52l-24 10z" fill="#251660"/><path d="M290 46v20" stroke="#ffd34d" stroke-width="3"/><circle cx="290" cy="68" r="4" fill="#ffd34d"/></g>
+<g font-family="Unbounded,sans-serif" font-weight="800" fill="#fff">
+ <text class="fl" x="20" y="40" font-size="18" opacity=".8">∑</text>
+ <text class="fl2" x="190" y="30" font-size="14" opacity=".7">E=mc²</text>
+ <text class="fl3" x="318" y="40" font-size="16" opacity=".75">π</text>
+ <text class="fl2" x="40" y="70" font-size="11" opacity=".6">H₂O</text>
+ <text class="fl" x="300" y="76" font-size="12" opacity=".6">1465</text>
+</g>
+</svg>`;
 const GARLAND = `<svg class="garland" viewBox="0 0 360 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q45 22 90 6 Q135 22 180 6 Q225 22 270 6 Q315 22 360 4" stroke="#0e1a3a" stroke-width="2" fill="none" opacity=".6"/>${[["#ff4d6d", 12, 9], ["#ffd34d", 36, 15], ["#4dc3ff", 62, 15], ["#2fbf71", 102, 9], ["#ff4d6d", 126, 15], ["#b388ff", 152, 15], ["#ffd34d", 192, 9], ["#4dc3ff", 216, 15], ["#ff4d6d", 242, 15], ["#2fbf71", 282, 9], ["#ffd34d", 306, 15], ["#b388ff", 332, 15]].map((l, i) => `<ellipse class="${i % 2 ? "bl" : "bl2"}" cx="${l[1]}" cy="${l[2] + 4}" rx="4" ry="5.5" fill="${l[0]}"/>`).join("")}</svg>`;
 const HAT = `<svg class="hat" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 34 C10 14 26 2 44 6 C52 8 56 16 54 24 L46 20 C44 26 38 32 30 34 Z" fill="#e63946"/><rect x="2" y="30" width="40" height="11" rx="5.5" fill="#fff"/><circle cx="53" cy="26" r="6" fill="#fff"/></svg>`;
 function nyPill() {
@@ -179,12 +201,19 @@ function startSession(opt) {
   } else if (opt.mode === "mix") {
     const ids = opt.subs || Object.keys(SUBJECTS), total = opt.n || 15;
     for (let i = 0, guard = 0; i < total && guard++ < 500; i++) { const sid = pick(ids); const g = SUBJECTS[sid].gen && Math.random() < .25 ? genQ(sid) : null; const one = g ? prep(sid, g) : pickQuestions(sid, 3).find(x => !qs.some(y => y.q === x.q)); if (one && !qs.some(y => y.q === one.q)) qs.push(one); else i--; }
+  } else if (opt.mode === "topic") {
+    qs = pickTopic(opt.sid, opt.topic, opt.count || 15);
+  } else if (opt.mode === "weak") {
+    qs = weakQuestions(); if (!qs.length) return toast("Пока нет слабых тем — сначала потренируйся 🙂");
+  } else if (opt.mode === "daily") {
+    qs = dailyQuestions();
   } else {
     qs = pickQuestions(opt.sid, opt.count);
   }
+  if (!qs.length) return toast("Здесь пока нет вопросов");
   const limit = opt.mode === "full" ? 240 * 60 : opt.mode === "exam" ? Math.round(qs.length * 1.6) * 60 : 0;
   markSeen(qs);
-  S = { ...opt, qs, sections, ans: qs.map(() => null), checked: qs.map(() => false), cur: 0, start: Date.now(), limit, practice: ["practice", "mist", "mix"].includes(opt.mode) };
+  S = { ...opt, qs, sections, ans: qs.map(() => null), checked: qs.map(() => false), cur: 0, start: Date.now(), limit, practice: ["practice", "mist", "mix", "topic", "weak", "daily"].includes(opt.mode) };
   save(); go("quiz", {}, true);
 }
 const save = () => LS.set("session", S);
@@ -198,7 +227,7 @@ window.addEventListener("popstate", e => {
 });
 function render() {
   clearInterval(timerId);
-  const r = { home, subjects, combos, quiz, result, review, stats, about, calc }[route.name] || home;
+  const r = { home, subjects, combos, quiz, result, review, stats, about, calc, topics, theory, weak, ach, settings }[route.name] || home;
   r(route.p);
 }
 const topBar = (title, sub, back = "history.back()") => `<div class="top"><button class="back" onclick="${back}" aria-label="Назад">←</button><h2>${title}${sub ? `<div class="sub">${sub}</div>` : ""}</h2></div>`;
@@ -208,30 +237,36 @@ function home() {
   const hist = LS.get("hist", []), saved = LS.get("session", null);
   const best = hist.filter(h => h.mode === "full").reduce((m, h) => Math.max(m, h.score140 || 0), 0);
   const avg = hist.length ? Math.round(hist.reduce((s, h) => s + h.pct, 0) / hist.length) : 0;
-  const mist = LS.get("mist", []).length;
+  const mist = LS.get("mist", []).length, ny = themeNow() === "ny", weakN = weakList().length, achN = Object.keys(LS.get("ach", {})).length;
   $app.innerHTML = `<div class="screen">
   <section class="hero">
-    ${GARLAND}<div class="brand"><div><div class="logo">${HAT}<span>ЕНТ</span></div><div class="by">by Santix</div></div><div style="display:flex;gap:8px;align-items:center"><button class="pill" onclick="toggleSnow()" aria-label="Снег">${snowOn() ? "❄️" : "☁️"}</button><div class="pill">${nyPill()}</div></div></div>
-    <p class="lead">Твой тренажёр к ЕНТ: пробник по 5 предметам, тренировки как в ПДД и разбор ошибок.</p>
-    ${HERO_ART}
+    ${ny ? GARLAND : ""}<div class="brand"><div><div class="logo">${ny ? HAT : ""}<span>ЕНТ</span></div><div class="by">by Santix</div></div><div style="display:flex;gap:8px;align-items:center">${ny ? `<button class="pill" onclick="toggleSnow()" aria-label="Снег">${snowOn() ? "❄️" : "☁️"}</button>` : ""}<button class="pill" onclick="go('settings')" aria-label="Настройки">⚙️</button><div class="pill">${ny ? nyPill() : "ЕНТ 2027"}</div></div></div>
+    <p class="lead">Твой тренажёр к ЕНТ: пробник по 5 предметам, тренировки как в ПДД, шпаргалки по темам и разбор ошибок.</p>
+    ${ny ? HERO_ART : HERO_CLASSIC}
   </section>
   <div class="stats-row">
     <div class="stat"><b>${streak()}</b><small>🔥 дней подряд</small></div>
     <div class="stat"><b>${best || "—"}</b><small>🏆 рекорд /140</small></div>
     <div class="stat"><b>${avg ? avg + "%" : "—"}</b><small>🎯 средний</small></div>
   </div>
+  ${inAppNudge()}
   ${saved && !saved.done ? `<button class="install" onclick="resume()"><span class="em">⏯️</span><span><b>Продолжить тест</b><small>${esc(saved.title)} · вопрос ${saved.cur + 1} из ${saved.qs.length}</small></span></button>` : ""}
   ${!isStandalone() ? `<button class="install" onclick="installSheet()"><span class="em">📲</span><span><b>Установить на главный экран</b><small>Работает как приложение, даже без интернета</small></span></button>` : ""}
   <div class="sec-title">Меню</div>
   <div class="menu">
     <button class="mcard big" onclick="go('combos')"><span class="tag">120 вопросов · 240 мин</span><h3>Пробное ЕНТ</h3><p>История РК, мат. и чтение + 2 профильных предмета. Как настоящее.</p><svg class="ic" viewBox="0 0 64 64"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".95"><path d="M32 8l26 10-26 10L6 18z"/><path d="M16 22v12c0 5 32 5 32 0V22"/><path d="M58 18v14"/><circle cx="58" cy="35" r="2.5" fill="#fff"/><path d="M14 46h36M18 54h28" opacity=".6"/></g></svg></button>
-    <button class="mcard" onclick="startSession({mode:'mix',subs:['bio','chem'],n:30,title:'Упор: Биология + Химия'})" style="grid-column:1/-1;min-height:104px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;background:linear-gradient(120deg,rgba(86,171,47,.35),rgba(248,87,166,.3));border-color:rgba(168,224,99,.35)"><span class="ic" style="margin:0;padding:0;display:flex;gap:6px;width:auto">${art("bio", true)}${art("chem", true)}</span><span><h3>Упор: Био + Хим 🧬⚗️</h3><p>30 вопросов вперемешку: генетика, клетка, расчёты, органика</p></span></button>
+    ${dailyCard()}
+    <button class="mcard wide" onclick="startSession({mode:'mix',subs:['bio','chem'],n:30,title:'Упор: Биология + Химия'})" style="background:linear-gradient(120deg,rgba(86,171,47,.35),rgba(248,87,166,.3));border-color:rgba(168,224,99,.35)"><span class="ic" style="display:flex;gap:6px;width:auto">${art("bio", true)}${art("chem", true)}</span><span><h3>Упор: Био + Хим 🧬⚗️</h3><p>30 вопросов вперемешку: генетика, клетка, расчёты, органика</p></span></button>
     <button class="mcard" onclick="go('subjects')"><span class="ic">${art("math", true)}</span><h3>По предметам</h3><p>12 предметов, тренировка или экзамен</p></button>
-    <button class="mcard" onclick="startSession({mode:'mix',title:'Блиц-микс'})"><span class="ic">${art("mix", true)}</span><h3>Блиц-микс</h3><p>15 случайных вопросов из всех предметов</p></button>
+    <button class="mcard" onclick="go('topics')"><span class="ic">${art("rlit", true).replace(/#7c5cff/g, "#ffb347").replace(/#00d4ff/g, "#ffcc33")}</span><h3>Темы и шпаргалки</h3><p>Теория по темам и тренировка по одной теме</p></button>
+    <button class="mcard" onclick="go('weak')"><span class="ic">${art("mist", true).replace(/#7c5cff/g, "#f7971e").replace(/#00d4ff/g, "#ff5c7a")}</span><h3>Слабые темы</h3><p>${weakN ? weakN + " тем(ы) подтянуть" : "Где ты ошибаешься чаще"}</p></button>
     <button class="mcard" onclick="${mist ? "startSession({mode:'mist',title:'Работа над ошибками'})" : "toast('Ошибок пока нет — так держать! 💪')"}"><span class="ic">${art("mist", true).replace(/#7c5cff/g, "#ff5c7a").replace(/#00d4ff/g, "#ff9a5c")}</span><h3>Мои ошибки</h3><p>${mist ? mist + " вопросов на повтор" : "Пока пусто"}</p></button>
+    <button class="mcard" onclick="startSession({mode:'mix',title:'Блиц-микс'})"><span class="ic">${art("mix", true)}</span><h3>Блиц-микс</h3><p>15 случайных вопросов из всех предметов</p></button>
+    <button class="mcard" onclick="go('ach')"><span class="ic"><svg viewBox="0 0 64 64"><text x="32" y="46" font-size="40" text-anchor="middle">🏅</text></svg></span><h3>Достижения</h3><p>${achN} из ${ACH.length} открыто</p></button>
     <button class="mcard" onclick="go('stats')"><span class="ic">${art("mlit", true)}</span><h3>Статистика</h3><p>История попыток и прогресс</p></button>
-    <button class="mcard" onclick="go('calc')" style="grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px"><span class="ic" style="margin:0;padding:0">${art("law", true)}</span><span><h3>Калькулятор порогов</h3><p>Введи баллы — узнаешь, куда проходишь: 50 / 65 / 70 / 75</p></span></button>
-    <button class="mcard" onclick="go('about')" style="grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px"><span class="ic" style="margin:0;padding:0">${art("rlit", true)}</span><span><h3>Что такое ЕНТ 2027</h3><p>Структура, баллы, пороги, источники</p></span></button>
+    <button class="mcard" onclick="go('settings')"><span class="ic"><svg viewBox="0 0 64 64"><text x="32" y="46" font-size="40" text-anchor="middle">⚙️</text></svg></span><h3>Настройки</h3><p>Тема оформления и напоминания</p></button>
+    <button class="mcard wide" onclick="go('calc')"><span class="ic">${art("law", true)}</span><span><h3>Калькулятор порогов</h3><p>Введи баллы — узнаешь, куда проходишь: 50 / 65 / 70 / 75</p></span></button>
+    <button class="mcard wide" onclick="go('about')"><span class="ic">${art("rlit", true)}</span><span><h3>Что такое ЕНТ 2027</h3><p>Структура, баллы, пороги, источники</p></span></button>
   </div>
   <div class="foot">ЕНТ <b>by Santix</b> · сделано с ❤️ для Кати</div>
   </div>`;
@@ -259,6 +294,7 @@ function subjects() {
 function subjectSheet(id) {
   const s = SUBJECTS[id], n = maxFor(id), avail = s.gen ? Infinity : s.q.length, ex = Math.min(n, avail);
   sheet(`<h3>${s.name}</h3><p class="mut">Источник: ${s.src}</p>
+  <button class="opt-row" onclick="closeSheet();go('topics',{sid:'${id}'})"><span class="em">🧩</span><span><b>По темам + шпаргалки</b><small>${topicNames(id).length} тем: краткая теория и тренировка по одной теме</small></span></button>
   <button class="opt-row" onclick="closeSheet();startSession({mode:'practice',sid:'${id}',count:${Math.min(20, avail)},title:'${s.short} · тренировка'})"><span class="em">🚦</span><span><b>Тренировка как в ПДД</b><small>${Math.min(20, avail)} вопросов, ответ и пояснение сразу</small></span></button>
   <button class="opt-row" onclick="closeSheet();startSession({mode:'exam',sid:'${id}',count:${ex},title:'${s.short} · экзамен'})"><span class="em">⏱️</span><span><b>Экзамен на время</b><small>${ex} вопросов, ${Math.round(ex * 1.6)} мин, результат в конце</small></span></button>
   ${`<button class="opt-row" onclick="closeSheet();startSession({mode:'practice',sid:'${id}',count:0,title:'${s.short} · все вопросы'})"><span class="em">📚</span><span><b>Все вопросы подряд</b><small>Весь банк: ${s.q.length} вопросов</small></span></button>`}`);
@@ -343,6 +379,7 @@ function score(q, a) {
 function trackMistake(q, ok) {
   let m = LS.get("mist", []); m = m.filter(x => x.raw.q !== q.raw.q);
   if (!ok) m.unshift({ s: q.s, raw: q.raw }); LS.set("mist", m.slice(0, 200));
+  try { recordAnswer(q, ok); } catch {}
 }
 function askFinish() {
   const left = S.ans.filter(a => !a || !a.length).length;
@@ -413,10 +450,12 @@ function finish() {
   const score140 = S.mode === "full" ? parts.reduce((s, p) => s + p.pts, 0) : null;
   const res = { pct, got, max, parts, score140, title: S.title, mode: S.mode, time: Math.round((Date.now() - S.start) / 1000), date: Date.now() };
   S.done = true; S.res = res; LS.set("session", null);
-  const hist = LS.get("hist", []); hist.unshift({ title: res.title, mode: res.mode, pct, score140, date: res.date }); LS.set("hist", hist.slice(0, 100));
+  const hist = LS.get("hist", []); hist.unshift({ title: res.title, mode: res.mode, pct, score140, date: res.date, n: max }); LS.set("hist", hist.slice(0, 100));
   if (S.sid) { const best = LS.get("best", {}); best[S.sid] = Math.max(best[S.sid] || 0, pct); LS.set("best", best); }
   const days = new Set(LS.get("days", [])); days.add(new Date().toDateString()); LS.set("days", [...days].slice(-400));
+  if (S.mode === "daily") { const dm = dailyMap(), k = dayKey(); dm[k] = Math.max(dm[k] || 0, pct); LS.set("daily", dm); }
   go("result", {}, true);
+  checkAch(res); syncRemindState();
 }
 function result() {
   if (!S || !S.res) return go("home", {}, true);
@@ -437,7 +476,7 @@ function result() {
   requestAnimationFrame(() => setTimeout(() => { const a = document.getElementById("arc"); if (a) a.style.strokeDashoffset = C * (1 - r.pct / 100); }, 80));
   if (happy) confetti(); else vib([60, 80, 60]);
 }
-function again() { const o = { mode: S.mode, sid: S.sid, count: S.count, profiles: S.profiles, subs: S.subs, n: S.n, title: S.title }; startSession(o); }
+function again() { const o = { mode: S.mode, sid: S.sid, count: S.count, profiles: S.profiles, subs: S.subs, n: S.n, topic: S.topic, title: S.title }; startSession(o); }
 function review() {
   if (!S || !S.res) return go("home", {}, true);
   const keys = "ABCDEFGH";
@@ -454,12 +493,15 @@ function stats() {
   const hist = LS.get("hist", []), best = LS.get("best", {});
   $app.innerHTML = `<div class="screen">${topBar("Статистика", "Твой прогресс")}
   <div class="stats-row"><div class="stat"><b>${hist.length}</b><small>попыток</small></div><div class="stat"><b>${streak()}</b><small>🔥 дней подряд</small></div><div class="stat"><b>${LS.get("mist", []).length}</b><small>ошибок в банке</small></div></div>
+  ${(() => { const w = weakList().slice(0, 5), c = LS.get("cnt", { a: 0, c: 0 }); return `<div class="card"><h3>🎯 Точность ответов</h3><p>Всего ответов: <b>${c.a}</b>, верных: <b>${c.c}</b>${c.a ? ` (${Math.round(c.c / c.a * 100)}%)` : ""}</p>
+  ${w.length ? `<p style="margin-top:10px;color:var(--mut);font-size:13px">Слабые темы:</p>${w.map(x => `<div class="brow" style="margin-top:8px">${art(x.s, true)}<div class="n"><b>${esc(x.t)}</b><div class="bar"><i style="width:${x.pct}%;background:${pctColor(x.pct)}"></i></div></div><div class="pts">${x.pct}%<small>${x.c}/${x.n}</small></div></div>`).join("")}<button class="btn" style="margin-top:12px" onclick="startSession({mode:'weak',title:'Слабые темы'})">💪 Тренировать слабые темы</button>` : ""}
+  <button class="btn ghost" style="margin-top:10px" onclick="go('ach')">🏅 Достижения: ${Object.keys(LS.get("ach", {})).length} из ${ACH.length}</button></div>`; })()}
   <div class="card"><h3>🏅 Лучшее по предметам</h3>${Object.keys(SUBJECTS).map(k => `<div class="brow" style="margin-top:8px">${art(k, true)}<div class="n"><b>${SUBJECTS[k].name}</b><div class="bar"><i style="width:${best[k] || 0}%;background:linear-gradient(90deg,${SUBJECTS[k].color[0]},${SUBJECTS[k].color[1]})"></i></div></div><div class="pts">${best[k] != null ? best[k] + "%" : "—"}</div></div>`).join("")}</div>
   <div class="card"><h3>🕓 История</h3>${hist.length ? hist.slice(0, 30).map(h => `<div class="hist-item"><div class="p" style="background:${h.pct >= 50 ? "rgba(46,229,157,.18);color:#2ee59d" : "rgba(255,92,122,.18);color:#ff5c7a"}">${h.score140 != null ? h.score140 : h.pct + "%"}</div><div class="d">${esc(h.title)}<small>${new Date(h.date).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></div><div>${h.pct >= 50 ? "😎" : "🥲"}</div></div>`).join("") : `<div class="empty"><div class="e">📝</div>Пока нет попыток — начни первую тренировку!</div>`}</div>
   ${hist.length ? `<button class="btn ghost" onclick="resetAll()">🗑 Сбросить статистику</button>` : ""}</div>`;
 }
 function resetAll() {
-  sheet(`<h3>Сбросить всё?</h3><p class="mut">Удалятся история, рекорды и банк ошибок на этом устройстве.</p><div class="btns"><button class="btn" style="background:#ff5c7a" onclick="['hist','best','mist','days','session','seen','rgen'].forEach(k=>localStorage.removeItem('entry_'+k));closeSheet();stats();toast('Готово, всё с чистого листа ✨')">Сбросить</button><button class="btn ghost" onclick="closeSheet()">Отмена</button></div>`);
+  sheet(`<h3>Сбросить всё?</h3><p class="mut">Удалятся история, рекорды, банк ошибок, статистика по темам и достижения на этом устройстве.</p><div class="btns"><button class="btn" style="background:#ff5c7a" onclick="['hist','best','mist','days','session','seen','rgen','tstat','cnt','daily','ach','achf'].forEach(k=>localStorage.removeItem('entry_'+k));closeSheet();render();toast('Готово, всё с чистого листа ✨')">Сбросить</button><button class="btn ghost" onclick="closeSheet()">Отмена</button></div>`);
 }
 
 /* ───────────── О ЕНТ ───────────── */
@@ -477,7 +519,7 @@ function about() {
   <p style="margin-top:10px">Вопросы составлены по темам школьной программы РК и спецификации тестов НЦТ. Это тренировочные задания, а не утечка официального банка. Задачи по математике, физике и информатике дополнительно генерируются автоматически — их бесконечно много.</p>
   <p style="margin-top:10px">ℹ️ В пробном ЕНТ, если в банке меньше 40 вопросов по предмету, баллы пересчитываются пропорционально максимуму предмета.</p></div>
   <div class="card"><h3>🎓 Официальные ресурсы</h3><ul><li>НЦТ — testcenter.kz (спецификации, демо-версии)</li><li>Портал «Ұлттық тестілеу орталығы» — регистрация на ЕНТ</li><li>Учебники — okulyk.kz (электронные версии)</li></ul></div>
-  <div class="foot">ЕНТ <b>by Santix</b> · v2.0 🎄 новогодняя</div></div>`;
+  <div class="foot">ЕНТ <b>by Santix</b> · v3.0</div></div>`;
 }
 
 /* ───────────── УТИЛИТЫ UI ───────────── */
@@ -519,7 +561,7 @@ if ("serviceWorker" in navigator) {
 const snowOn = () => LS.get("snow", true);
 let snowRaf = null;
 function startSnow() {
-  let c = document.getElementById("snow"); if (!snowOn() || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (c) c.remove(); cancelAnimationFrame(snowRaf); return; }
+  let c = document.getElementById("snow"); if (!snowOn() || themeNow() !== "ny" || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (c) c.remove(); cancelAnimationFrame(snowRaf); return; }
   if (c) return; c = document.createElement("canvas"); c.id = "snow"; document.body.appendChild(c);
   const x = c.getContext("2d"); let W, H; const dpr = Math.min(devicePixelRatio || 1, 2);
   const size = () => { W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px"; };
@@ -529,8 +571,11 @@ function startSnow() {
 }
 function toggleSnow() { LS.set("snow", !snowOn()); const c = document.getElementById("snow"); if (c) c.remove(); cancelAnimationFrame(snowRaf); startSnow(); if (route.name === "home") home(); toast(snowOn() ? "❄️ Снег включён" : "Снег выключен"); }
 
-/* ───────────── СТАРТ ───────────── */
-startSnow();
-history.replaceState(route, "");
-render();
-if (/[?&]install/.test(location.search)) setTimeout(installSheet, 600);
+/* ───────────── СТАРТ (после загрузки всех модулей и банков) ───────────── */
+document.addEventListener("DOMContentLoaded", () => {
+  applyTheme();
+  history.replaceState(route, "");
+  render();
+  syncRemindState();
+  if (/[?&]install/.test(location.search)) setTimeout(installSheet, 600);
+});
