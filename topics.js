@@ -101,7 +101,8 @@ function topicOf(sid, q) {
   const k = sid + "|" + q.q + "|" + (q.t || "");
   if (TCACHE.has(k)) return TCACHE.get(k);
   const list = TOPICS[sid]; let name = "Разное";
-  if (list) {
+  if (list && q.tp && list.some(x => x[0] === q.tp)) name = q.tp;
+  else if (list) {
     const txt = sid === "eng" ? (q.t ? "Text: " : "") + q.q + " " + q.o.join(" ")
       : [q.q, q.t || "", (q.o || []).join(" "), q.e || ""].join(" ");
     // в истории сначала смотрим на сам вопрос, потом на варианты и пояснение

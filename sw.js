@@ -1,5 +1,5 @@
-const CACHE = "entry-v8";
-const CORE = ["./", "index.html", "style.css", "app.js", "data.js", "data2.js", "data3.js", "data4.js", "data5.js", "data6.js", "data7.js", "topics.js", "features.js", "manifest.webmanifest",
+const CACHE = "entry-v9";
+const CORE = ["./", "index.html", "style.css", "app.js", "data.js", "data2.js", "data3.js", "data4.js", "data5.js", "data6.js", "data7.js", "data8.js", "topics.js", "features.js", "manifest.webmanifest",
   "assets/happy.jpg", "assets/sad.jpg", "icons/ny-192.png", "icons/ny-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
